@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>말벗 · AI 캐릭터 채팅</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-login">
+  <main class="login">
+    <section class="login-hero">
+      <p class="eyebrow">AI 캐릭터 채팅</p>
+      <h1>말벗</h1>
+      <p class="login-lead">고민은 밍밍에게, 중국어 연습은 샤오린과.<br>나만의 캐릭터와 1:1로 이야기해요.</p>
+      <div class="hero-faces" aria-hidden="true">
+        <span style="--c:#E8734A">🍳</span>
+        <span style="--c:#3E8E7E">🥟</span>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <h2>로그인</h2>
+      <p class="hint">나만 쓰는 공간이라 회원가입은 없어요.</p>
+
+      <div class="notice" id="config-notice" hidden>
+        아직 Supabase가 연결되지 않았어요. <code>js/config.js</code>에 주소와 키를 넣어 주세요.
+        (설치가이드.md 2단계)
+      </div>
+
+      <form id="login-form" novalidate>
+        <label>
+          이메일
+          <input type="email" name="email" autocomplete="username" required>
+        </label>
+        <label>
+          비밀번호
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn-primary">들어가기</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

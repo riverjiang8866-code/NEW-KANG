@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>채팅 · 말벗</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="page-chat">
+  <header class="chat-top">
+    <a class="back" href="characters.html" aria-label="캐릭터 목록으로">←</a>
+    <span class="avatar small" id="chat-avatar" aria-hidden="true"></span>
+    <div class="chat-title">
+      <strong id="chat-name"></strong>
+      <span id="chat-intro"></span>
+    </div>
+  </header>
+
+  <main class="chat-log" id="chat-log" aria-live="polite"></main>
+
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" maxlength="2000" placeholder="메시지를 입력하세요" aria-label="메시지"></textarea>
+    <button type="submit" class="btn-send" id="send" aria-label="보내기">↑</button>
+  </form>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/characters-data.js"></script>
+  <script src="../js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>캐릭터 고르기 · 말벗</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="page-list">
+  <header class="topbar">
+    <a class="logo" href="characters.html">말벗</a>
+    <button type="button" class="btn-text" id="logout">로그아웃</button>
+  </header>
+
+  <main class="list">
+    <h1>누구랑 이야기할까요?</h1>
+
+    <section class="mode">
+      <div class="mode-head">
+        <h2>💬 대화 모드</h2>
+        <p>친구 · 상담사 · 연인 · 동료</p>
+      </div>
+      <div class="cards" id="talk-cards"></div>
+    </section>
+
+    <section class="mode">
+      <div class="mode-head">
+        <h2>🎙️ 연습 모드</h2>
+        <p>중국어 회화 · 면접</p>
+      </div>
+      <div class="cards" id="practice-cards"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/characters-data.js"></script>
+  <script src="../js/characters.js"></script>
+</body>
+</html>
