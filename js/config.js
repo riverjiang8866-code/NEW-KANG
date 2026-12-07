@@ -3,6 +3,6 @@
 // Publishable key(sb_publishable_...)는 브라우저에 있어도 되는 공개 키다.
 // Secret key(sb_secret_...)와 AI 키는 절대 여기에 넣지 않는다.
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT-ID.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_YOUR_KEY",
+  SUPABASE_URL: "https://uthhxvewigguwynpdlch.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_B5PeiYiymohIWBEcEqmHYg_CggEd2n_",
 };
