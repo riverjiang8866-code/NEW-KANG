@@ -27,6 +27,22 @@ window.CHARACTERS = [
     color: "#3E8E7E",
     ready: true,
   },
+  {
+    id: "interviewer",
+    name: "한결",
+    mode: "practice",
+    type: "면접 연습",
+    intro: "실제처럼 질문하고, 끝나면 종합 평가를 해 줘요",
+    greeting: "안녕하세요, 오늘 면접을 맡은 한결입니다. 아래에서 회사와 직무, 면접 스타일을 정해 주시면 바로 시작할게요.",
+    setup: "interview", // 시작할 때 회사·직무·면접관 스타일 입력
+    endLabel: "면접 끝내기",
+    endMessage: "면접 종료: 지금까지의 면접을 종합 평가해 주세요.",
+    voice: "ko-KR", // 🎙️ 말로 답하기 (브라우저 음성 기능, 0원)
+    voiceContinuous: true, // 긴 답변: 다시 누를 때까지 계속 듣기
+    emoji: "💼",
+    color: "#4A5FA8",
+    ready: true,
+  },
 ];
 
 window.findCharacter = (id) => window.CHARACTERS.find((c) => c.id === id);

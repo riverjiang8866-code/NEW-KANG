@@ -23,6 +23,8 @@
   document.getElementById("chat-intro").textContent = character.type;
 
   const SCENE_PREFIX = "상황극: ";
+  // 이 말로 시작하는 내 메시지는 말풍선 대신 가운데 안내 줄로 보여 준다
+  const NOTES = [["상황극: ", "🎬"], ["면접 설정: ", "💼"], ["면접 종료: ", "🏁"]];
 
   function el(tag, className, text, lang) {
     const node = document.createElement(tag);
@@ -90,9 +92,10 @@
 
   // 말풍선 그리기
   function addBubble(role, text, extraClass = "") {
-    // 상황극 시작 메시지는 말풍선 대신 가운데 안내 줄로 보여 준다
-    if (role === "user" && text.startsWith(SCENE_PREFIX)) {
-      const note = el("p", "scene-note", `🎬 ${text}`);
+    // 상황극·면접 설정·면접 종료 메시지는 말풍선 대신 가운데 안내 줄로 보여 준다
+    const noteKind = role === "user" ? NOTES.find(([prefix]) => text.startsWith(prefix)) : null;
+    if (noteKind) {
+      const note = el("p", "scene-note", `${noteKind[1]} ${text}`);
       log.appendChild(note);
       log.scrollTop = log.scrollHeight;
       return note;
@@ -136,6 +139,61 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  // 면접 연습: 처음 시작할 때 회사·직무·면접관 스타일 정하기
+  function showInterviewSetup() {
+    const box = el("form", "scenes setup");
+    box.appendChild(el("p", "scenes-title", "지원할 회사와 직무, 면접관 스타일을 정해 주세요. 비워 두면 일반 면접으로 진행해요."));
+
+    const company = el("input");
+    company.name = "company";
+    company.maxLength = 60;
+    company.placeholder = "회사 (예: 카카오)";
+    company.setAttribute("aria-label", "회사");
+
+    const role = el("input");
+    role.name = "role";
+    role.maxLength = 60;
+    role.placeholder = "직무 (예: 마케팅)";
+    role.setAttribute("aria-label", "직무");
+
+    const styles = el("div", "setup-styles");
+    styles.setAttribute("role", "radiogroup");
+    styles.setAttribute("aria-label", "면접관 스타일");
+    [["편안한 면접관", "차분하고 친절하게"], ["압박 면접관", "날카롭게 꼬리를 물어요"]].forEach(([label, hint], i) => {
+      const option = el("label", "setup-style");
+      const radio = el("input");
+      radio.type = "radio";
+      radio.name = "style";
+      radio.value = label;
+      radio.checked = i === 0;
+      option.append(radio, el("strong", "", label), el("span", "", hint));
+      styles.appendChild(option);
+    });
+
+    const start = el("button", "btn-primary setup-start", "면접 시작");
+    start.type = "submit";
+
+    box.append(company, role, styles, start);
+    box.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const c = company.value.trim() || "미정";
+      const r = role.value.trim() || "미정";
+      const style = box.querySelector('input[name="style"]:checked').value;
+      input.value = `면접 설정: 회사 ${c} · 직무 ${r} · ${style}`;
+      send();
+    });
+
+    log.appendChild(box);
+    log.scrollTop = log.scrollHeight;
+    company.focus();
+  }
+
+  // 대화가 비어 있을 때 보여 줄 시작 도우미
+  function showStarters() {
+    if (character.scenes) showScenes();
+    else if (character.setup === "interview") showInterviewSetup();
+  }
+
   function hideScenes() {
     log.querySelectorAll(".scenes").forEach((n) => n.remove());
   }
@@ -168,7 +226,7 @@
 
     if (rows.length === 0) {
       if (character.greeting) addBubble("assistant", character.greeting);
-      showScenes();
+      showStarters();
     }
     rows.forEach((m) => addBubble(m.role, m.text));
   }
@@ -208,8 +266,12 @@
     } else {
       addBubble("assistant", data.reply);
       if (speakNextReply) {
-        const parts = character.format === "zh" ? splitChinese(data.reply) : null;
-        if (parts) speak(parts.main[0]);
+        if (character.format === "zh") {
+          const parts = splitChinese(data.reply);
+          if (parts) speak(parts.main[0]);
+        } else {
+          speak(data.reply);
+        }
       }
     }
 
@@ -236,7 +298,7 @@
       recognition = new Recognition();
       recognition.lang = character.voice;
       recognition.interimResults = true;
-      recognition.continuous = false;
+      recognition.continuous = Boolean(character.voiceContinuous); // 면접 답변처럼 긴 말은 다시 누를 때까지 계속 듣는다
       let finalText = "";
       input.value = "";
       autoGrow();
@@ -292,6 +354,19 @@
     }
   });
 
+  // 면접 끝내기: 종합 평가 요청
+  const endButton = document.getElementById("end");
+  if (character.endMessage) {
+    endButton.hidden = false;
+    endButton.textContent = character.endLabel || "끝내기";
+    endButton.addEventListener("click", () => {
+      if (sending) return;
+      if (!confirm("면접을 끝내고 종합 평가를 받을까요?")) return;
+      input.value = character.endMessage;
+      send();
+    });
+  }
+
   // 대화 새로 시작: 이 캐릭터와의 대화방(과 메시지)을 지우고 첫 인사부터 다시
   const resetButton = document.getElementById("reset");
   resetButton.addEventListener("click", async () => {
@@ -322,7 +397,7 @@
 
     log.innerHTML = "";
     if (character.greeting) addBubble("assistant", character.greeting);
-    showScenes();
+    showStarters();
     resetButton.disabled = false;
     input.focus();
   });
