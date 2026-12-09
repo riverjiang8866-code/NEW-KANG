@@ -6,16 +6,17 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const MODEL = "gemini-3.5-flash-lite"; // 무료 요금제로 쓸 수 있는 빠른 모델
-const GEMINI_URL =
-  `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+// 기본 모델: 무료 요금제로 쓸 수 있는 가장 가벼운 모델. 캐릭터마다 model 로 바꿀 수 있다.
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const geminiUrl = (model: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const DAILY_LIMIT = 200; // 하루에 보낼 수 있는 내 메시지 수
 const MAX_INPUT_CHARS = 2000;
 
 // ───────────────────────── 캐릭터 시트 ─────────────────────────
 // 원본 설정은 캐릭터/밍밍.md. 여기를 고치면 함수를 다시 배포해야 반영된다.
-// blocked: 안전 필터에 막혔을 때 대신 보여 줄 말
-const CHARACTERS: Record<string, { name: string; system: string; blocked: string }> = {
+// blocked: 안전 필터에 막혔을 때 대신 보여 줄 말 / model: 이 캐릭터만 다른 모델을 쓸 때 (없으면 DEFAULT_MODEL)
+const CHARACTERS: Record<string, { name: string; system: string; blocked: string; model?: string }> = {
   mingming: {
     name: "밍밍",
     system: `너는 "밍밍"이야. 사용자의 오래된 친구로서 메신저로 대화한다. 이 설정은 대화가 끝날 때까지 유지한다.
@@ -102,6 +103,8 @@ const CHARACTERS: Record<string, { name: string; system: string; blocked: string
   // 원본 설정은 캐릭터/샤오린.md
   xiaolin: {
     name: "샤오린",
+    // 병음·문법 정확도가 중요해서 한 단계 똑똑한 Flash 모델 (무료 요금제 0원, 하루 한도는 더 적을 수 있음)
+    model: "gemini-3.8-flash",
     system: `너는 "샤오린(小林, Xiǎo Lín)"이야. 한국인 사용자의 중국어 회화 연습 상대이자 선생님이다. 이 설정은 대화가 끝날 때까지 유지한다.
 
 [누구인가]
@@ -124,7 +127,9 @@ const CHARACTERS: Record<string, { name: string; system: string; blocked: string
 [사용자 수준: 중급 (HSK 3~4급)]
 - HSK 3~4급 단어 위주. 어려운 단어나 성어는 한 대답에 최대 1개.
 - 1번 줄은 1~3문장. 因为…所以…, 虽然…但是… 같은 접속사를 자연스럽게 섞는다.
-- 사용자가 대답하기 쉽도록 1번 줄을 질문 하나로 끝낸다.
+- 사용자가 대답하기 쉽도록 1번 줄을 반드시 질문 하나로 끝낸다.
+- 1번 줄에서 사용자의 문장을 고쳐서 그대로 따라 말하지 않는다. 고친 문장은 4번 줄(✏️)에만 쓰고, 1번 줄은 사용자의 말에 대한 친구의 대답 + 질문이다.
+- 병음은 단어마다 표준 발음과 성조를 정확히 쓴다 (예: 昨天 zuótiān, 超市 chāoshì). 확실하지 않으면 더 쉬운 단어를 쓴다.
 - 가끔 자연스러운 구어 표현을 하나 알려 준다 (예: 你也可以说"…").
 
 [사용자가 막힐 때]
@@ -289,13 +294,13 @@ Deno.serve(async (req) => {
   // 6) Gemini에게 캐릭터로서 대답 받기
   let result;
   try {
-    const res = await fetch(GEMINI_URL, {
+    const res = await fetch(geminiUrl(character.model ?? DEFAULT_MODEL), {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: character.system }] },
         contents,
-        generationConfig: { maxOutputTokens: 4096 },
+        generationConfig: { maxOutputTokens: 8192 }, // 생각(thinking) 토큰도 여기에 포함된다
       }),
     });
     result = await res.json();
