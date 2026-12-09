@@ -1,12 +1,15 @@
 // Supabase Edge Function: chat
-// 브라우저 → (로그인 토큰) → 이 함수 → Claude API → 대답을 DB에 저장하고 돌려준다.
-// AI 키(ANTHROPIC_API_KEY)는 Supabase 비밀값(Secrets)에만 있고, 브라우저에는 절대 가지 않는다.
+// 브라우저 → (로그인 토큰) → 이 함수 → Google Gemini API → 대답을 DB에 저장하고 돌려준다.
+// AI 키(GEMINI_API_KEY)는 Supabase 비밀값(Secrets)에만 있고, 브라우저에는 절대 가지 않는다.
+//
+// ⚠️ Gemini 무료 요금제는 보낸 대화 내용을 구글이 서비스 개선에 쓸 수 있다.
 
-import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const MODEL = "claude-opus-5-5";
-const DAILY_LIMIT = 200; // 하루에 보낼 수 있는 내 메시지 수 (사용료 안전장치)
+const MODEL = "gemini-3.5-flash-lite"; // 무료 요금제로 쓸 수 있는 빠른 모델
+const GEMINI_URL =
+  `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const DAILY_LIMIT = 200; // 하루에 보낼 수 있는 내 메시지 수
 const MAX_INPUT_CHARS = 2000;
 
 // ───────────────────────── 캐릭터 시트 ─────────────────────────
@@ -78,6 +81,7 @@ const CHARACTERS: Record<string, { name: string; system: string }> = {
   },
 };
 
+
 // ───────────────────────── 공통 ─────────────────────────
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -92,20 +96,30 @@ function json(body: unknown, status = 200) {
   });
 }
 
-// 서버 측 fallback이 일어난 대답은, 마지막 fallback 블록 앞의 thinking/tool_use 블록을 빼고 저장한다.
-// (fallback 블록은 그 자리에 그대로 둔다)
-function contentForHistory(content: Anthropic.Beta.BetaContentBlock[]) {
-  const lastFallback = content.map((b) => b.type).lastIndexOf("fallback");
-  if (lastFallback === -1) return content;
-  const dropBefore = new Set(["thinking", "redacted_thinking", "tool_use"]);
-  return content.filter((b, i) => i >= lastFallback || !dropBefore.has(b.type));
+// Gemini 대답 조각(parts) 하나. thought=true 는 AI의 생각 과정이라 화면에 보여 주지 않는다.
+type GeminiPart = { text?: string; thought?: boolean; [key: string]: unknown };
+type GeminiContent = { role: "user" | "model"; parts: GeminiPart[] };
+
+// DB에 저장된 메시지를 Gemini 형식으로 바꾼다.
+// - 내 메시지: content 에 글자(문자열)가 저장돼 있다.
+// - 캐릭터 대답: content 에 Gemini가 준 parts 배열이 그대로 저장돼 있다 (생각 서명 포함, 고치지 않는다).
+function toGemini(role: string, content: unknown): GeminiContent {
+  if (role === "user") {
+    return { role: "user", parts: [{ text: String(content) }] };
+  }
+  return { role: "model", parts: content as GeminiPart[] };
 }
 
-const anthropic = new Anthropic(); // ANTHROPIC_API_KEY 비밀값을 자동으로 읽는다
+const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "OTHER"]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "POST만 받아요." }, 405);
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) {
+    return json({ error: "AI 키가 없어요. Supabase 비밀값 GEMINI_API_KEY를 넣어 주세요." }, 500);
+  }
 
   // 1) 로그인한 사용자인지 확인 (사용자 토큰으로 DB에 접근 → RLS 보안 규칙이 그대로 적용됨)
   const supabase = createClient(
@@ -168,57 +182,57 @@ Deno.serve(async (req) => {
     .order("id", { ascending: true });
   if (historyError) return json({ error: "지난 대화를 불러오지 못했어요." }, 500);
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
-    ...(history ?? []).map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
-    { role: "user", content: message },
+  const contents: GeminiContent[] = [
+    ...(history ?? []).map((m) => toGemini(m.role, m.content)),
+    { role: "user", parts: [{ text: message }] },
   ];
 
-  // 6) Claude에게 캐릭터로서 대답 받기
-  let response: Anthropic.Beta.BetaMessage;
+  // 6) Gemini에게 캐릭터로서 대답 받기
+  let result;
   try {
-    response = await anthropic.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      system: character.system,
-      messages,
-      output_config: { effort: "low" }, // 일상 대화는 low로 충분하고 사용료가 적다
-      cache_control: { type: "ephemeral" }, // 지난 대화를 캐시해서 사용료를 줄인다
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도
+    const res = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: character.system }] },
+        contents,
+        generationConfig: { maxOutputTokens: 4096 },
+      }),
     });
-  } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) {
-      return json({ error: "AI 키가 잘못됐어요. Supabase 비밀값 ANTHROPIC_API_KEY를 확인해 주세요." }, 500);
-    } else if (error instanceof Anthropic.RateLimitError) {
-      return json({ error: "AI가 잠깐 바빠요. 조금 뒤에 다시 보내 주세요." }, 503);
-    } else if (error instanceof Anthropic.APIError) {
-      console.error("Claude API error", error.status, error.message);
+    result = await res.json();
+    if (!res.ok) {
+      console.error("Gemini API error", res.status, JSON.stringify(result));
+      if (res.status === 429) {
+        return json({ error: "오늘 무료 사용량을 다 썼거나 너무 빨리 보냈어요. 조금 뒤에 다시 보내 주세요." }, 429);
+      }
+      if (res.status === 400 || res.status === 403) {
+        return json({ error: "AI 키가 잘못됐거나 요청이 거절됐어요. 비밀값 GEMINI_API_KEY를 확인해 주세요." }, 500);
+      }
       return json({ error: "AI 대답을 받지 못했어요. 잠시 후 다시 시도해 주세요." }, 502);
     }
-    throw error;
+  } catch (error) {
+    console.error("Gemini fetch failed", error);
+    return json({ error: "AI에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." }, 502);
   }
 
-  if (response.stop_reason === "refusal") {
-    // 거절된 대답은 저장하지 않는다 (다음 대화에 섞이지 않게)
+  // 안전 필터에 막힌 경우: 저장하지 않는다 (다음 대화에 섞이지 않게)
+  const candidate = result?.candidates?.[0];
+  if (result?.promptFeedback?.blockReason || !candidate || BLOCKED.has(candidate.finishReason)) {
     return json({ reply: "음… 그 얘기는 내가 대답하기 어렵겠다. 다른 얘기 하자.", saved: false });
   }
 
-  const reply = response.content
-    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
-    .map((b) => b.text)
+  const parts: GeminiPart[] = candidate.content?.parts ?? [];
+  const reply = parts
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
     .join("")
     .trim();
   if (!reply) return json({ error: "대답이 비어 있어요. 다시 보내 주세요." }, 502);
 
-  // 7) 내 메시지와 대답 저장
+  // 7) 내 메시지와 대답 저장 (대답은 parts 전체를 그대로 저장)
   const { error: saveError } = await supabase.from("messages").insert([
     { conversation_id: convo.id, role: "user", content: message, text: message },
-    {
-      conversation_id: convo.id,
-      role: "assistant",
-      content: contentForHistory(response.content),
-      text: reply,
-    },
+    { conversation_id: convo.id, role: "assistant", content: parts, text: reply },
   ]);
   if (saveError) console.error("save error", saveError);
 

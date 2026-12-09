@@ -3,11 +3,12 @@
 기획은 `기획서.md`, 캐릭터 설정은 `캐릭터/*.md`, 설정 방법은 `설치가이드.md`에 있다.
 
 ## 구조
-- 정적 HTML/CSS/JS + Supabase(로그인·DB) + Supabase Edge Function(`supabase/functions/chat`)이 Claude API를 부른다.
-- Claude API 키는 Supabase Secrets(`ANTHROPIC_API_KEY`)에만 둔다. 브라우저 코드에 비밀 키(sb_secret_, sk-ant-)를 절대 넣지 않는다.
+- 정적 HTML/CSS/JS + Supabase(로그인·DB) + Supabase Edge Function(`supabase/functions/chat`)이 Google Gemini API(`generateContent`, 무료 요금제)를 부른다. 비용 0원이 목표라서 사용자가 고른 방식이다 (2026-12-09).
+- AI 키는 Supabase Secrets(`GEMINI_API_KEY`)에만 둔다. 브라우저 코드에 비밀 키(sb_secret_, AIza…)를 절대 넣지 않는다.
+- Gemini 무료 요금제는 대화 내용이 구글 서비스 개선에 쓰일 수 있다. 사용자는 이를 알고 골랐다. 유료 Claude로 바꾸는 선택지는 열어 둔다.
 - 캐릭터 성격(시스템 프롬프트)은 `supabase/functions/chat/index.ts`의 `CHARACTERS`에 있다. `캐릭터/*.md`를 고치면 이쪽도 같이 고치고, 함수를 다시 배포해야 한다고 알려 준다.
 - 화면용 캐릭터 목록은 `js/characters-data.js`.
-- assistant 메시지는 Claude 응답 블록 전체(`content`, thinking 블록 포함)를 그대로 저장하고 그대로 다시 보낸다. 지난 대화를 잘라내거나 블록을 고치지 않는다.
+- assistant 메시지는 Gemini 응답의 `parts` 전체(생각 조각·thoughtSignature 포함)를 `content`에 그대로 저장하고 그대로 다시 보낸다. 화면용 글자는 `text` 칸에 따로 저장한다. 지난 대화를 잘라내거나 조각을 고치지 않는다.
 
 ## HTML 파일 위치
 - 루트에는 `index.html`(로그인) 하나만 둔다.
