@@ -5,4 +5,6 @@
 window.APP_CONFIG = {
   SUPABASE_URL: "https://uthhxvewigguwynpdlch.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_B5PeiYiymohIWBEcEqmHYg_CggEd2n_",
+  // 대시보드 Edge Functions 목록에 보이는 서버 함수 이름 (NAME 칸)
+  CHAT_FUNCTION: "smart-action",
 };

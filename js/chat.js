@@ -96,7 +96,7 @@
     addBubble("user", text);
     const typing = addTyping();
 
-    const { data, error } = await APP.db.functions.invoke("chat", {
+    const { data, error } = await APP.db.functions.invoke(window.APP_CONFIG.CHAT_FUNCTION || "chat", {
       body: { character_id: character.id, message: text },
     });
 
