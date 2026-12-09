@@ -7,7 +7,7 @@ window.CHARACTERS = [
     mode: "talk",
     type: "친구",
     intro: "공감 먼저, 정리는 확실하게. 요리 좋아하는 내 친구",
-    greeting: "왔어? 오늘 하루 어땠어. 뭐 먹었는지도 말해 줘.",
+    greeting: "왔어? 편하게 아무 얘기나 해.",
     emoji: "🍳",
     color: "#E8734A",
     ready: true,
