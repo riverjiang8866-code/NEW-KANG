@@ -342,31 +342,43 @@ Deno.serve(async (req) => {
   ];
 
   // 6) Gemini에게 캐릭터로서 대답 받기
+  // 캐릭터 전용 모델이 없거나(404), 무료 한도에 걸리거나(429), 바쁘면(500·503) 기본 모델로 한 번 더 시도한다.
+  const models = [...new Set([character.model ?? DEFAULT_MODEL, DEFAULT_MODEL])];
+  const RETRY_WITH_DEFAULT = new Set([404, 429, 500, 503]);
   let result;
-  try {
-    const res = await fetch(geminiUrl(character.model ?? DEFAULT_MODEL), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: character.system }] },
-        contents,
-        generationConfig: { maxOutputTokens: 8192 }, // 생각(thinking) 토큰도 여기에 포함된다
-      }),
-    });
-    result = await res.json();
-    if (!res.ok) {
-      console.error("Gemini API error", res.status, JSON.stringify(result));
-      if (res.status === 429) {
-        return json({ error: "오늘 무료 사용량을 다 썼거나 너무 빨리 보냈어요. 조금 뒤에 다시 보내 주세요." }, 429);
-      }
-      if (res.status === 400 || res.status === 403) {
-        return json({ error: "AI 키가 잘못됐거나 요청이 거절됐어요. 비밀값 GEMINI_API_KEY를 확인해 주세요." }, 500);
-      }
-      return json({ error: "AI 대답을 받지 못했어요. 잠시 후 다시 시도해 주세요." }, 502);
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const isLast = i === models.length - 1;
+    let res: Response;
+    try {
+      res = await fetch(geminiUrl(model), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: character.system }] },
+          contents,
+          generationConfig: { maxOutputTokens: 8192 }, // 생각(thinking) 토큰도 여기에 포함된다
+        }),
+      });
+      result = await res.json();
+    } catch (error) {
+      console.error("Gemini fetch failed", model, error);
+      if (!isLast) continue;
+      return json({ error: "AI에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." }, 502);
     }
-  } catch (error) {
-    console.error("Gemini fetch failed", error);
-    return json({ error: "AI에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." }, 502);
+
+    if (res.ok) break;
+
+    console.error("Gemini API error", model, res.status, JSON.stringify(result));
+    if (!isLast && RETRY_WITH_DEFAULT.has(res.status)) continue;
+
+    if (res.status === 429) {
+      return json({ error: "오늘 무료 사용량을 다 썼거나 너무 빨리 보냈어요. 조금 뒤에 다시 보내 주세요. (오류 429)" }, 429);
+    }
+    if (res.status === 400 || res.status === 403) {
+      return json({ error: `AI 키가 잘못됐거나 요청이 거절됐어요. 비밀값 GEMINI_API_KEY를 확인해 주세요. (오류 ${res.status})` }, 500);
+    }
+    return json({ error: `AI 대답을 받지 못했어요. 잠시 후 다시 시도해 주세요. (오류 ${res.status})` }, 502);
   }
 
   // 안전 필터에 막힌 경우: 저장하지 않는다 (다음 대화에 섞이지 않게)
