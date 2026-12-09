@@ -11,5 +11,5 @@ window.APP_CONFIG = {
   SITE_URL: "https://riverjiang8866-code.github.io/NEW-KANG/",
   // Cloudflare Turnstile 사이트 키 (공개 키). 비워 두면 사람 확인 없이 동작한다.
   // ⚠️ Secret key 는 여기가 아니라 Supabase 대시보드에만 넣는다.
-  TURNSTILE_SITE_KEY: "",
+  TURNSTILE_SITE_KEY: "0x4AAAAAAGnkyJEisSIy9jnE",
 };
