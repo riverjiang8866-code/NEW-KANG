@@ -21,7 +21,7 @@
 
     <section class="login-card">
       <h2>로그인</h2>
-      <p class="hint">나만 쓰는 공간이라 회원가입은 없어요.</p>
+      <p class="hint">처음이라면 <a class="link" href="pages/signup.html">회원가입</a>부터 해 주세요.</p>
 
       <div class="notice" id="config-notice" hidden>
         아직 Supabase가 연결되지 않았어요. <code>js/config.js</code>에 주소와 키를 넣어 주세요.
@@ -37,12 +37,14 @@
           비밀번호
           <input type="password" name="password" autocomplete="current-password" required>
         </label>
+        <div class="captcha" id="captcha"></div>
         <p class="form-error" id="login-error" role="alert"></p>
         <button type="submit" class="btn-primary">들어가기</button>
       </form>
     </section>
   </main>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>

@@ -15,6 +15,11 @@
 - 루트에는 `index.html`(로그인) 하나만 둔다.
 - 그 외 모든 HTML 페이지는 `pages/` 폴더 안에 만든다.
 
+## 회원가입
+- 누구나 가입 가능 (2026-12-09 결정): 이메일 인증 + Cloudflare Turnstile(봇 방지). 휴대폰 문자 인증은 유료라서 쓰지 않는다.
+- 사람 확인 공개 키는 `js/config.js`의 `TURNSTILE_SITE_KEY`, 비밀 키는 Supabase Attack Protection에만 둔다.
+- 가입 화면(`pages/signup.html`)의 개인정보 안내(운영자 열람, Gemini 무료 데이터 사용, 109 안내)를 지우지 않는다.
+
 ## 링크 경로 규칙 (상대 경로만 사용)
 | 어디서 → 어디로 | 경로 예시 |
 |---|---|

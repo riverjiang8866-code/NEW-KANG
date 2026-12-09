@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>회원가입 · 말벗</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="page-login">
+  <main class="login">
+    <section class="login-hero">
+      <p class="eyebrow">AI 캐릭터 채팅</p>
+      <h1>말벗</h1>
+      <p class="login-lead">이메일로 가입하고, 받은 메일의 인증 링크를 누르면<br>밍밍 · 샤오린 · 한결과 이야기할 수 있어요.</p>
+    </section>
+
+    <section class="login-card">
+      <h2>회원가입</h2>
+      <p class="hint">이미 계정이 있다면 <a class="link" href="../index.html">로그인</a>하세요.</p>
+
+      <form id="signup-form" novalidate>
+        <label>
+          이메일
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>
+          비밀번호 <span class="label-hint">영문과 숫자를 섞어 8자 이상</span>
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label>
+          비밀번호 확인
+          <input type="password" name="password2" autocomplete="new-password" required>
+        </label>
+
+        <div class="notice notice-soft">
+          <strong>가입 전에 알아 두세요</strong>
+          <ul>
+            <li>나눈 대화는 이 사이트의 데이터베이스에 저장되고, 운영자가 볼 수 있어요.</li>
+            <li>무료 AI(구글 Gemini)를 쓰기 때문에 대화 내용이 구글의 서비스 개선에 쓰일 수 있어요.</li>
+            <li>AI 캐릭터는 실제 상담 전문가가 아니에요. 힘든 일이 있다면 자살예방상담전화 109에 연락해 주세요.</li>
+          </ul>
+          <label class="check">
+            <input type="checkbox" name="agree" required>
+            위 내용을 확인했어요
+          </label>
+        </div>
+
+        <div class="captcha" id="captcha"></div>
+        <p class="form-error" id="signup-error" role="alert"></p>
+        <button type="submit" class="btn-primary">가입하기</button>
+      </form>
+
+      <div class="signup-done" id="signup-done" hidden>
+        <p class="done-title">📮 인증 메일을 보냈어요</p>
+        <p><strong id="done-email"></strong> 메일함을 확인하고, 메일 안의 인증 링크를 눌러 주세요. 링크를 누르면 바로 로그인돼요.</p>
+        <p class="hint">메일이 안 보이면 스팸함도 확인해 주세요.</p>
+        <a class="btn-primary btn-link" href="../index.html">로그인 화면으로</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/signup.js"></script>
+</body>
+</html>

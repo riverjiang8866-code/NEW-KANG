@@ -137,6 +137,27 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
   font-size: 14px;
 }
 
+.link { color: var(--c); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.label-hint { font-weight: 400; color: var(--ink-soft); font-size: 12px; margin-left: 4px; }
+
+.notice-soft { background: #F4F1EC; color: var(--ink); }
+.notice-soft ul { margin: 6px 0 10px; padding-left: 18px; color: var(--ink-soft); }
+.notice-soft li { margin: 2px 0; }
+.login-card label.check {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-card label.check input { width: 18px; height: 18px; margin: 0; padding: 0; flex: none; accent-color: var(--ink); }
+
+.captcha { margin: 4px 0 8px; min-height: 0; }
+.captcha[hidden] { display: none; }
+
+.signup-done p { margin: 0 0 10px; }
+.done-title { font-size: 18px; font-weight: 700; }
+.btn-link { display: block; text-align: center; margin-top: 16px; }
+
 @media (max-width: 760px) {
   .login { grid-template-columns: 1fr; gap: 28px; padding: 40px 20px; align-content: start; }
   .login-lead { font-size: 16px; margin-bottom: 20px; }
