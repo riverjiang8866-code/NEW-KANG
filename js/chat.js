@@ -34,24 +34,58 @@
 
   // 중국어 회화 대답: 1줄 중국어 / 2줄 병음 / 3줄 한국어 해석 / (✏️ 피드백)
   // 형식이 다르게 오면 그냥 글자 그대로 보여 준다.
-  function fillChinese(bubble, text) {
+  function splitChinese(text) {
     const lines = text.split("\n").map((s) => s.trim()).filter(Boolean);
     const fbAt = lines.findIndex((l) => l.startsWith("✏️"));
     const main = fbAt === -1 ? lines : lines.slice(0, fbAt);
     const feedback = fbAt === -1 ? [] : lines.slice(fbAt);
-    if (main.length !== 3) {
+    return main.length === 3 ? { main, feedback } : null;
+  }
+
+  function fillChinese(bubble, text) {
+    const parts = splitChinese(text);
+    if (!parts) {
       bubble.textContent = text;
       return;
     }
+    const { main, feedback } = parts;
     bubble.classList.add("zh");
+    const hanzi = el("span", "zh-hanzi", main[0], "zh-Hans");
+    if (canSpeak) {
+      const play = el("button", "zh-speak", "🔊");
+      play.type = "button";
+      play.setAttribute("aria-label", "중국어 듣기");
+      play.title = "중국어 듣기";
+      play.addEventListener("click", () => speak(main[0]));
+      hanzi.prepend(play);
+    }
     bubble.append(
-      el("span", "zh-hanzi", main[0], "zh-Hans"),
+      hanzi,
       el("span", "zh-pinyin", main[1], "zh-Latn"),
       el("span", "zh-ko", main[2], "ko"),
     );
     if (feedback.length) {
       bubble.append(el("span", "zh-feedback", feedback.join("\n")));
     }
+  }
+
+  // ───── 음성 (연습 모드) ─────
+  // 말하기 = 브라우저 음성 인식, 듣기 = 브라우저 음성 합성. 둘 다 브라우저에 들어 있는 기능이라 0원.
+  const canSpeak = Boolean(character.voice && window.speechSynthesis);
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let speakNextReply = false; // 음성으로 말했으면 대답도 소리로 읽어 준다
+
+  function speak(text) {
+    if (!canSpeak) return;
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = character.voice;
+    utter.rate = 0.9;
+    const want = character.voice.toLowerCase();
+    const voice = speechSynthesis.getVoices()
+      .find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(want));
+    if (voice) utter.voice = voice;
+    speechSynthesis.speak(utter);
   }
 
   // 말풍선 그리기
@@ -173,11 +207,76 @@
       autoGrow();
     } else {
       addBubble("assistant", data.reply);
+      if (speakNextReply) {
+        const parts = character.format === "zh" ? splitChinese(data.reply) : null;
+        if (parts) speak(parts.main[0]);
+      }
     }
 
+    speakNextReply = false;
     sending = false;
     sendButton.disabled = false;
     input.focus();
+  }
+
+  // 🎙️ 말하기 버튼: 누르고 말하면 글자로 바뀌고, 말이 끝나면 자동으로 보낸다
+  const micButton = document.getElementById("mic");
+  if (character.voice && Recognition) {
+    micButton.hidden = false;
+    let recognition = null;
+
+    micButton.addEventListener("click", () => {
+      if (recognition) {
+        recognition.stop(); // 듣는 중에 다시 누르면 멈추고 보낸다
+        return;
+      }
+      if (sending) return;
+      if (canSpeak) speechSynthesis.cancel();
+
+      recognition = new Recognition();
+      recognition.lang = character.voice;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      let finalText = "";
+      input.value = "";
+      autoGrow();
+      micButton.classList.add("is-listening");
+      micButton.setAttribute("aria-label", "듣는 중. 다시 누르면 멈춰요");
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        finalText = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const result = event.results[i];
+          if (result.isFinal) finalText += result[0].transcript;
+          else interim += result[0].transcript;
+        }
+        input.value = finalText + interim;
+        autoGrow();
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          addBubble("assistant", "마이크를 쓸 수 없어요. 주소창 왼쪽의 아이콘을 눌러 마이크를 허용해 주세요.", "is-error");
+        } else if (event.error === "network") {
+          addBubble("assistant", "음성 인식에 연결하지 못했어요. 인터넷 연결을 확인하거나 Chrome·Edge에서 열어 주세요.", "is-error");
+        }
+        // no-speech(아무 말도 안 함), aborted 는 조용히 넘어간다
+      };
+
+      recognition.onend = () => {
+        micButton.classList.remove("is-listening");
+        micButton.setAttribute("aria-label", "말하기");
+        recognition = null;
+        if (finalText.trim()) {
+          input.value = finalText.trim();
+          speakNextReply = true;
+          send();
+        }
+      };
+
+      recognition.start();
+    });
   }
 
   form.addEventListener("submit", (event) => {
