@@ -127,6 +127,40 @@
     }
   });
 
+  // 대화 새로 시작: 이 캐릭터와의 대화방(과 메시지)을 지우고 첫 인사부터 다시
+  const resetButton = document.getElementById("reset");
+  resetButton.addEventListener("click", async () => {
+    if (sending) return;
+    const ok = confirm(`[${character.name}] 지금까지 나눈 대화를 모두 지우고 새로 시작할까요?\n지운 대화는 되돌릴 수 없어요.`);
+    if (!ok) return;
+
+    resetButton.disabled = true;
+    const { data: convo } = await APP.db
+      .from("conversations")
+      .select("id")
+      .eq("character_id", character.id)
+      .maybeSingle();
+
+    if (convo) {
+      const { data: deleted, error } = await APP.db
+        .from("conversations")
+        .delete()
+        .eq("id", convo.id)
+        .select("id");
+      if (error || !deleted || deleted.length === 0) {
+        // 지우기 권한(sql/add-reset.sql)이 없으면 오류 없이 0개가 지워진다
+        addBubble("assistant", "대화를 지우지 못했어요. Supabase에서 sql/add-reset.sql 을 한 번 실행해 주세요.", "is-error");
+        resetButton.disabled = false;
+        return;
+      }
+    }
+
+    log.innerHTML = "";
+    if (character.greeting) addBubble("assistant", character.greeting);
+    resetButton.disabled = false;
+    input.focus();
+  });
+
   // 입력창 높이 자동 조절
   function autoGrow() {
     input.style.height = "auto";

@@ -206,7 +206,9 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(42,36,32,
   font-size: 20px;
 }
 .back:hover { background: rgba(0,0,0,.05); }
-.chat-title { display: flex; flex-direction: column; line-height: 1.3; }
+.chat-title { display: flex; flex-direction: column; line-height: 1.3; flex: 1; min-width: 0; }
+.btn-reset { flex: none; font-size: 14px; }
+.btn-reset:disabled { opacity: .4; cursor: default; }
 .chat-title span { font-size: 13px; color: var(--ink-soft); }
 
 .chat-log {

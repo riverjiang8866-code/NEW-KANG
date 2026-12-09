@@ -38,6 +38,11 @@ drop policy if exists "내 대화방 만들기" on public.conversations;
 create policy "내 대화방 만들기" on public.conversations
   for insert to authenticated with check (user_id = auth.uid());
 
+-- "대화 새로 시작" 버튼: 내 대화방을 지우면 메시지도 함께 지워진다 (sql/add-reset.sql 과 같은 내용)
+drop policy if exists "내 대화방 지우기" on public.conversations;
+create policy "내 대화방 지우기" on public.conversations
+  for delete to authenticated using (user_id = auth.uid());
+
 drop policy if exists "내 메시지 보기" on public.messages;
 create policy "내 메시지 보기" on public.messages
   for select to authenticated using (user_id = auth.uid());
