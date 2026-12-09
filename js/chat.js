@@ -22,30 +22,94 @@
   document.getElementById("chat-name").textContent = character.name;
   document.getElementById("chat-intro").textContent = character.type;
 
-  // 말풍선 그리기 (textContent 사용: 글자를 그대로 보여 주고 HTML로 해석하지 않는다)
+  const SCENE_PREFIX = "상황극: ";
+
+  function el(tag, className, text, lang) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text; // 글자를 그대로 보여 주고 HTML로 해석하지 않는다
+    if (lang) node.lang = lang;
+    return node;
+  }
+
+  // 중국어 회화 대답: 1줄 중국어 / 2줄 병음 / 3줄 한국어 해석 / (✏️ 피드백)
+  // 형식이 다르게 오면 그냥 글자 그대로 보여 준다.
+  function fillChinese(bubble, text) {
+    const lines = text.split("\n").map((s) => s.trim()).filter(Boolean);
+    const fbAt = lines.findIndex((l) => l.startsWith("✏️"));
+    const main = fbAt === -1 ? lines : lines.slice(0, fbAt);
+    const feedback = fbAt === -1 ? [] : lines.slice(fbAt);
+    if (main.length !== 3) {
+      bubble.textContent = text;
+      return;
+    }
+    bubble.classList.add("zh");
+    bubble.append(
+      el("span", "zh-hanzi", main[0], "zh-Hans"),
+      el("span", "zh-pinyin", main[1], "zh-Latn"),
+      el("span", "zh-ko", main[2], "ko"),
+    );
+    if (feedback.length) {
+      bubble.append(el("span", "zh-feedback", feedback.join("\n")));
+    }
+  }
+
+  // 말풍선 그리기
   function addBubble(role, text, extraClass = "") {
-    const row = document.createElement("div");
-    row.className = `msg ${role === "user" ? "from-me" : "from-them"} ${extraClass}`.trim();
+    // 상황극 시작 메시지는 말풍선 대신 가운데 안내 줄로 보여 준다
+    if (role === "user" && text.startsWith(SCENE_PREFIX)) {
+      const note = el("p", "scene-note", `🎬 ${text}`);
+      log.appendChild(note);
+      log.scrollTop = log.scrollHeight;
+      return note;
+    }
+
+    const row = el("div", `msg ${role === "user" ? "from-me" : "from-them"} ${extraClass}`.trim());
     if (role !== "user") {
-      const avatar = document.createElement("span");
-      avatar.className = "avatar tiny";
+      const avatar = el("span", "avatar tiny", character.emoji);
       avatar.setAttribute("aria-hidden", "true");
-      avatar.textContent = character.emoji;
       row.appendChild(avatar);
     }
-    const bubble = document.createElement("p");
-    bubble.className = "bubble";
-    bubble.textContent = text;
+    const bubble = el("div", "bubble");
+    if (role !== "user" && character.format === "zh" && !extraClass) {
+      fillChinese(bubble, text);
+    } else {
+      bubble.textContent = text;
+    }
     row.appendChild(bubble);
     log.appendChild(row);
     log.scrollTop = log.scrollHeight;
     return row;
   }
 
+  // 연습 모드: 처음 시작할 때 상황 고르기 버튼
+  function showScenes() {
+    if (!character.scenes) return;
+    const box = el("div", "scenes");
+    box.appendChild(el("p", "scenes-title", "어떤 상황으로 연습할까요? 그냥 바로 말을 걸어도 돼요."));
+    const list = el("div", "scenes-list");
+    for (const scene of character.scenes) {
+      const button = el("button", "scene-chip", scene);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        input.value = SCENE_PREFIX + scene;
+        send();
+      });
+      list.appendChild(button);
+    }
+    box.appendChild(list);
+    log.appendChild(box);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function hideScenes() {
+    log.querySelectorAll(".scenes").forEach((n) => n.remove());
+  }
+
   function addTyping() {
     const row = addBubble("assistant", "", "is-typing");
     row.querySelector(".bubble").innerHTML = "<span></span><span></span><span></span>";
-    row.querySelector(".bubble").setAttribute("aria-label", `${character.name}가 입력 중`);
+    row.querySelector(".bubble").setAttribute("aria-label", `${character.name} 입력 중`);
     return row;
   }
 
@@ -68,8 +132,9 @@
       rows = data || [];
     }
 
-    if (rows.length === 0 && character.greeting) {
-      addBubble("assistant", character.greeting);
+    if (rows.length === 0) {
+      if (character.greeting) addBubble("assistant", character.greeting);
+      showScenes();
     }
     rows.forEach((m) => addBubble(m.role, m.text));
   }
@@ -91,6 +156,7 @@
 
     sending = true;
     sendButton.disabled = true;
+    hideScenes();
     input.value = "";
     autoGrow();
     addBubble("user", text);
@@ -157,6 +223,7 @@
 
     log.innerHTML = "";
     if (character.greeting) addBubble("assistant", character.greeting);
+    showScenes();
     resetButton.disabled = false;
     input.focus();
   });

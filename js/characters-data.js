@@ -18,10 +18,13 @@ window.CHARACTERS = [
     mode: "practice",
     type: "중국어 회화",
     intro: "상하이에 사는 동갑 친구. 틀린 문장은 살짝 고쳐 줘요",
+    // 중국어 / 병음 / 한국어 해석 세 줄 (chat.js 가 세 줄로 나눠 보여 준다)
+    greeting: "你好！我是小林。今天想练习什么？\nNǐ hǎo! Wǒ shì Xiǎo Lín. Jīntiān xiǎng liànxí shénme?\n안녕! 나 샤오린이야. 오늘은 뭘 연습할까?",
+    format: "zh",
+    scenes: ["자유 대화", "카페 주문", "식당", "길 묻기", "쇼핑"],
     emoji: "🥟",
     color: "#3E8E7E",
-    ready: false,
-    readyNote: "2단계에서 만들어요",
+    ready: true,
   },
 ];
 

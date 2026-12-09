@@ -246,6 +246,48 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(42,36,32,
 }
 .msg.is-error .bubble { background: #FDECEA; color: var(--error); box-shadow: none; }
 
+/* 중국어 회화 말풍선: 중국어 / 병음 / 해석 / 피드백 */
+.bubble.zh { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.zh-hanzi { font-size: 18px; line-height: 1.5; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Pretendard", sans-serif; }
+.zh-pinyin { font-size: 13px; color: var(--c); letter-spacing: .01em; }
+.zh-ko { font-size: 14px; color: var(--ink-soft); }
+.zh-feedback {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FFF6E0;
+  color: #6B4A00;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+/* 상황극 시작 안내 줄 */
+.scene-note {
+  align-self: center;
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.05);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* 상황 고르기 버튼 */
+.scenes { align-self: stretch; margin: 4px 0 4px 40px; }
+.scenes-title { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+.scenes-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.scene-chip {
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  background: var(--surface);
+  color: var(--c);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scene-chip:hover { background: color-mix(in srgb, var(--c) 10%, #fff); }
+
 /* 입력 중 … 애니메이션 */
 .is-typing .bubble { display: flex; gap: 4px; padding: 14px 16px; }
 .is-typing .bubble span {
