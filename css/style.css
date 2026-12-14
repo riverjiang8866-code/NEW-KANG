@@ -305,6 +305,43 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
   to   { transform: translate(30px, 40px) scale(1.12); }
 }
 
+/* 떠다니는 말풍선 */
+.lp-floats { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lp-float {
+  position: absolute;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+  padding: 10px 16px 10px 10px;
+  border-radius: 22px;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 2px rgba(42,36,32,.06);
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  animation:
+    lp-pop .8s cubic-bezier(.2,.8,.3,1.2) forwards,
+    lp-bob 6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d) * -0.25), var(--d);
+}
+.lp-float.tail-left { border-bottom-left-radius: 6px; }
+.lp-float.tail-right { border-bottom-right-radius: 6px; }
+.lp-float i {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  font-style: normal; font-size: 16px;
+  background: color-mix(in srgb, var(--c) 18%, #fff);
+}
+@keyframes lp-pop {
+  from { opacity: 0; scale: .85; }
+  to   { opacity: 1; scale: 1; }
+}
+@keyframes lp-bob {
+  from { translate: 0 0; }
+  to   { translate: 0 -14px; }
+}
+
 .lp-hero-text { max-width: 640px; }
 .lp-hero h1 {
   margin: 0;
@@ -431,10 +468,14 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
   .lp-lead { font-size: 15px; }
   .lp-lead br { display: none; }
   .lp-card-field { aspect-ratio: auto; min-height: 340px; }
+  .lp-float.lp-extra { display: none; }
+  .lp-float { padding: 7px 12px 7px 7px; font-size: 13px; }
+  .lp-float i { width: 24px; height: 24px; font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lp-orbs span { animation: none; }
+  .lp-float { animation: none; opacity: 1; }
   .lp-card:hover .lp-card-emoji { transform: none; }
 }
 
