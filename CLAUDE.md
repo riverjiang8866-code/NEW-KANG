@@ -19,6 +19,7 @@
 - 누구나 가입 가능 (2026-12-09 결정): 이메일 인증 + Cloudflare Turnstile(봇 방지). 휴대폰 문자 인증은 유료라서 쓰지 않는다.
 - 사람 확인 공개 키는 `js/config.js`의 `TURNSTILE_SITE_KEY`, 비밀 키는 Supabase Attack Protection에만 둔다.
 - 가입 화면(`pages/signup.html`)의 개인정보 안내(운영자 열람, Gemini 무료 데이터 사용, 109 안내)를 지우지 않는다.
+- 카카오·네이버 간편 로그인 (2026-12-14): 카카오는 Supabase 기본 공급자 `kakao`, 네이버는 직접 추가한 OIDC 공급자 `custom:naver`(issuer `https://nid.naver.com`). 둘 다 이메일 없이 가입을 허용한다. 버튼은 `js/config.js`의 `SOCIAL_LOGIN`에 넣은 것만 보인다. 간편 로그인은 가입 화면을 거치지 않으므로 로그인 화면의 안내 링크(`signup.html#notice`)를 지우지 않는다.
 
 ## 링크 경로 규칙 (상대 경로만 사용)
 | 어디서 → 어디로 | 경로 예시 |

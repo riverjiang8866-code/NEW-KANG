@@ -57,6 +57,22 @@
       }
       return "문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
     },
+
+    // 카카오·네이버 로그인에서 돌아올 때 주소에 붙은 error 를 쉬운 말로 바꾼다
+    oauthErrorMessage(params) {
+      const error = params.get("error") || "";
+      const detail = (params.get("error_description") || "").toLowerCase();
+      if (error === "access_denied" || detail.includes("cancel") || detail.includes("denied")) {
+        return "간편 로그인을 취소했어요. 다시 하려면 버튼을 눌러 주세요.";
+      }
+      if (detail.includes("email")) {
+        return "로그인한 계정에서 이메일을 받지 못했어요. 운영자에게 알려 주세요.";
+      }
+      if (detail.includes("signup") || detail.includes("signups not allowed")) {
+        return "지금은 회원가입을 받지 않고 있어요.";
+      }
+      return `간편 로그인에 실패했어요. 잠시 후 다시 시도해 주세요. (${error})`;
+    },
   };
 })();
 

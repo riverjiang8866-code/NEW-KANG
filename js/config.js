@@ -12,4 +12,7 @@ window.APP_CONFIG = {
   // Cloudflare Turnstile 사이트 키 (공개 키). 비워 두면 사람 확인 없이 동작한다.
   // ⚠️ Secret key 는 여기가 아니라 Supabase 대시보드에만 넣는다.
   TURNSTILE_SITE_KEY: "0x4AAAAAAGnkyJEisSIy9jnE",
+  // 로그인 화면에 보일 간편 로그인 버튼. Supabase 에서 켠 것만 넣는다 (설치가이드 "카카오·네이버 로그인 켜기").
+  // 예: ["kakao", "naver"]. 켜지 않은 것을 넣으면 버튼을 눌렀을 때 오류 화면이 나온다.
+  SOCIAL_LOGIN: [],
 };

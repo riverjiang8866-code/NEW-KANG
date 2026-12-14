@@ -154,6 +154,33 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
 .captcha { margin: 4px 0 8px; min-height: 0; }
 .captcha[hidden] { display: none; }
 
+/* 카카오·네이버 간편 로그인 (색은 각 회사의 버튼 안내를 따른다) */
+.social[hidden], .btn-social[hidden] { display: none; }
+.social-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0 14px;
+  color: var(--ink-soft); font-size: 13px;
+}
+.social-divider::before, .social-divider::after { content: ""; flex: 1; height: 1px; background: rgba(0,0,0,.1); }
+.btn-social {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .1s, opacity .2s;
+}
+.btn-social svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.btn-social:active { transform: scale(.98); }
+.btn-social:disabled { opacity: .45; cursor: default; }
+.btn-kakao { background: #FEE500; color: rgba(0,0,0,.85); }
+.btn-naver { background: #03C75A; color: #fff; }
+.btn-naver svg { width: 14px; height: 14px; }
+.social-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 12.5px; line-height: 1.5; }
+
 .signup-done p { margin: 0 0 10px; }
 .done-title { font-size: 18px; font-weight: 700; }
 .btn-link { display: block; text-align: center; margin-top: 16px; }
