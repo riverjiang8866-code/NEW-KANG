@@ -25,30 +25,35 @@
     return node;
   }
 
-  // 캐릭터 카드
+  // 캐릭터 카드: 위는 캐릭터 색의 색면(대화 예시), 아래는 이름과 소개
   const box = document.getElementById("lp-characters");
   for (const c of window.CHARACTERS.filter((c) => c.ready)) {
     const card = el("article", "lp-card");
     card.style.setProperty("--c", c.color);
 
-    const head = el("div", "lp-card-head");
-    head.append(el("span", "avatar small", c.emoji));
-    const title = el("div");
-    title.append(el("p", "card-type", `${c.mode === "talk" ? "대화" : "연습"} · ${c.type}`));
-    title.append(el("h3", "lp-card-name", c.name));
-    head.append(title);
-    card.append(head);
-
-    card.append(el("p", "lp-card-intro", c.intro));
-
+    const field = el("div", "lp-card-field");
+    field.append(el("span", "lp-card-emoji", c.emoji));
     const sample = el("div", "lp-sample");
     sample.setAttribute("aria-label", `${c.name} 대화 예시`);
     for (const [who, text] of SAMPLES[c.id] || []) {
       sample.append(el("p", `lp-bubble from-${who}`, text));
     }
-    card.append(sample);
+    field.append(sample);
+    card.append(field);
+
+    const meta = el("div", "lp-card-meta");
+    meta.append(el("p", "lp-card-type", `${c.mode === "talk" ? "대화" : "연습"} · ${c.type}`));
+    meta.append(el("h3", "lp-card-name", c.name));
+    meta.append(el("p", "lp-card-intro", c.intro));
+    card.append(meta);
     box.append(card);
   }
+
+  // 스크롤하면 위쪽 바에 배경을 깔아 글씨가 잘 보이게
+  const top = document.getElementById("lp-top");
+  const onScroll = () => top.classList.toggle("is-scrolled", window.scrollY > 24);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
   // 이미 로그인돼 있으면 '가입·로그인' 대신 '대화하러 가기'를 보여 준다
   if (APP.db) {
