@@ -47,7 +47,7 @@
       options: {
         ...Captcha.options(),
         // 인증 메일의 링크를 누르면 돌아올 곳 (로그인 화면 → 자동으로 캐릭터 목록)
-        emailRedirectTo: APP_CONFIG.SITE_URL || undefined,
+        emailRedirectTo: APP_CONFIG.SITE_URL ? APP_CONFIG.SITE_URL + "pages/login.html" : undefined,
       },
     });
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · 말벗</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="page-login">
+  <main class="login">
+    <section class="login-hero">
+      <a class="back-home" href="../index.html">← 말벗 소개 보기</a>
+      <p class="eyebrow">AI 캐릭터 채팅</p>
+      <h1>말벗</h1>
+      <p class="login-lead">고민은 밍밍에게, 중국어는 샤오린과, 면접은 한결과.<br>나만의 캐릭터와 1:1로 이야기해요.</p>
+      <div class="hero-faces" aria-hidden="true">
+        <span style="--c:#E8734A">🍳</span>
+        <span style="--c:#3E8E7E">🥟</span>
+        <span style="--c:#4A5FA8">💼</span>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <h2>로그인</h2>
+      <p class="hint">처음이라면 <a class="link" href="signup.html">회원가입</a>부터 해 주세요.</p>
+
+      <div class="notice" id="config-notice" hidden>
+        아직 Supabase가 연결되지 않았어요. <code>js/config.js</code>에 주소와 키를 넣어 주세요.
+        (설치가이드.md 2단계)
+      </div>
+
+      <form id="login-form" novalidate>
+        <label>
+          이메일
+          <input type="email" name="email" autocomplete="username" required>
+        </label>
+        <label>
+          비밀번호
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <div class="captcha" id="captcha"></div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn-primary">들어가기</button>
+      </form>
+
+      <!-- 카카오·네이버 로그인: js/config.js 의 SOCIAL_LOGIN 에 넣은 것만 보인다 -->
+      <div class="social" id="social" hidden>
+        <p class="social-divider"><span>또는</span></p>
+        <button type="button" class="btn-social btn-kakao" data-provider="kakao" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.41 6.33l-.9 3.3c-.08.3.26.53.51.36l3.93-2.6c.5.07 1.02.11 1.55.11 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>
+          카카오로 시작하기
+        </button>
+        <button type="button" class="btn-social btn-naver" data-provider="naver" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 12.8 8.1 2H2v20h6.4V11.2L15.9 22H22V2h-6.4z"/></svg>
+          네이버로 시작하기
+        </button>
+        <p class="social-note">
+          처음이면 자동으로 가입돼요. 들어가기 전에
+          <a class="link" href="signup.html#notice">가입 전 안내</a>(대화 저장·AI 데이터 사용·109 안내)를 꼭 읽어 주세요.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

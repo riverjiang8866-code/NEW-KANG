@@ -12,7 +12,8 @@
 - assistant 메시지는 Gemini 응답의 `parts` 전체(생각 조각·thoughtSignature 포함)를 `content`에 그대로 저장하고 그대로 다시 보낸다. 화면용 글자는 `text` 칸에 따로 저장한다. 지난 대화를 잘라내거나 조각을 고치지 않는다.
 
 ## HTML 파일 위치
-- 루트에는 `index.html`(로그인) 하나만 둔다.
+- 루트에는 `index.html`(첫 화면: 서비스 소개) 하나만 둔다. 로그인은 `pages/login.html`, 가입은 `pages/signup.html`.
+- 인증 메일·간편 로그인의 돌아올 주소는 `pages/login.html`이다. 첫 화면으로 돌아와도 `index.html` 머리의 짧은 스크립트가 로그인 화면으로 넘긴다.
 - 그 외 모든 HTML 페이지는 `pages/` 폴더 안에 만든다.
 
 ## 회원가입
@@ -24,7 +25,7 @@
 ## 링크 경로 규칙 (상대 경로만 사용)
 | 어디서 → 어디로 | 경로 예시 |
 |---|---|
-| `index.html` → 하위 페이지 | `pages/characters.html` |
+| `index.html` → 하위 페이지 | `pages/login.html` |
 | `pages/*.html` → 홈 | `../index.html` |
 | `pages/*.html` → 다른 하위 페이지 | `chat.html` (같은 폴더) |
 | `pages/*.html` → CSS / JS / 이미지 | `../css/style.css`, `../js/chat.js` |

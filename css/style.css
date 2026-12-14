@@ -71,7 +71,7 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
 .avatar.small { width: 40px; height: 40px; font-size: 20px; }
 .avatar.tiny { width: 32px; height: 32px; font-size: 16px; }
 
-/* ───────── 로그인 (index.html) ───────── */
+/* ───────── 로그인·가입 (pages/login.html, pages/signup.html) ───────── */
 .login {
   min-height: 100%;
   display: grid;
@@ -188,6 +188,116 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
 @media (max-width: 760px) {
   .login { grid-template-columns: 1fr; gap: 28px; padding: 40px 20px; align-content: start; }
   .login-lead { font-size: 16px; margin-bottom: 20px; }
+}
+
+/* 로그인 화면 → 첫 화면(소개)으로 */
+.back-home { display: inline-block; margin-bottom: 20px; color: var(--ink-soft); font-size: 14px; }
+.back-home:hover { color: var(--ink); }
+
+/* ───────── 첫 화면: 서비스 소개 (index.html) ───────── */
+.page-landing [hidden] { display: none !important; }
+
+.landing { max-width: 960px; margin: 0 auto; padding: 0 24px 72px; }
+
+.btn-inline { display: inline-block; width: auto; padding: 14px 26px; text-align: center; }
+.btn-ghost {
+  display: inline-block;
+  padding: 13px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 600;
+}
+.btn-ghost:hover { border-color: var(--ink); }
+
+.lp-hero { padding: 56px 0 48px; }
+.lp-hero h1 {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 68px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  font-weight: 800;
+}
+.lp-lead { margin: 20px 0 28px; max-width: 34em; font-size: 18px; color: var(--ink-soft); }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.lp-section { padding: 28px 0; }
+.lp-section h2 { margin: 0 0 16px; font-size: clamp(21px, 3vw, 26px); letter-spacing: -.03em; }
+
+.lp-characters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.lp-card {
+  display: flex; flex-direction: column;
+  padding: 20px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--c);
+}
+.lp-card-head { display: flex; align-items: center; gap: 12px; }
+.lp-card-head .card-type { margin: 0; }
+.lp-card-name { margin: 0; font-size: 20px; line-height: 1.3; }
+.lp-card-intro { margin: 10px 0 14px; color: var(--ink-soft); font-size: 14px; }
+
+.lp-sample {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 7%, var(--bg));
+}
+.lp-bubble {
+  margin: 0;
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.lp-bubble.from-them { align-self: flex-start; background: var(--surface); border-bottom-left-radius: 4px; }
+.lp-bubble.from-me { align-self: flex-end; background: var(--me); color: #fff; border-bottom-right-radius: 4px; }
+
+.lp-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lp-features li {
+  padding: 18px;
+  background: var(--surface);
+  border-radius: 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.lp-features span { display: block; font-size: 24px; margin-bottom: 6px; }
+.lp-features strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 16px; }
+
+.lp-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.lp-steps li {
+  counter-increment: step;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.lp-steps li::before {
+  content: counter(step);
+  display: grid; place-items: center;
+  width: 28px; height: 28px; margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--ink); color: #fff;
+  font-size: 14px; font-weight: 700;
+}
+.lp-steps strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 16px; }
+
+.lp-notice { margin: 0; font-size: 14px; }
+.lp-notice ul { margin-bottom: 0; }
+
+.lp-end { padding: 40px 0 0; text-align: center; }
+.lp-end p { margin: 0 0 14px; font-size: 20px; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .lp-hero { padding: 32px 0 28px; }
+  .lp-lead { font-size: 16px; }
+  .lp-lead br { display: none; }
+  .lp-cta a { flex: 1; text-align: center; }
 }
 
 /* ───────── 캐릭터 목록 (pages/characters.html) ───────── */

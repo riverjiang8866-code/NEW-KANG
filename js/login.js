@@ -1,4 +1,4 @@
-// 첫 화면: 로그인
+// 로그인 화면 (pages/login.html)
 (async function () {
   const form = document.getElementById("login-form");
   const errorBox = document.getElementById("login-error");
@@ -14,7 +14,7 @@
   // (인증 메일 링크나 카카오·네이버 로그인에서 돌아온 경우도 여기서 로그인된다)
   const { data } = await APP.db.auth.getSession();
   if (data.session) {
-    location.href = "pages/characters.html";
+    location.href = "characters.html";
     return;
   }
 
@@ -38,7 +38,7 @@
     // 파일을 더블클릭해서 연 경우(file://)에는 돌아올 수 없으니 GitHub 사이트로 돌아오게 한다
     const redirectTo = location.protocol.startsWith("http")
       ? location.origin + location.pathname
-      : APP_CONFIG.SITE_URL;
+      : APP_CONFIG.SITE_URL + "pages/login.html";
 
     for (const name of enabled) {
       const socialButton = document.querySelector(`[data-provider="${name}"]`);
@@ -88,6 +88,6 @@
       button.textContent = "들어가기";
       return;
     }
-    location.href = "pages/characters.html";
+    location.href = "characters.html";
   });
 })();

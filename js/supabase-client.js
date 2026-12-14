@@ -11,15 +11,15 @@
     notConfigured,
     db: notConfigured ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
 
-    // 로그인 안 했으면 첫 화면(로그인)으로 보낸다. pages/ 안에서 호출한다.
+    // 로그인 안 했으면 로그인 화면으로 보낸다. pages/ 안에서 호출한다.
     async requireLogin() {
       if (!this.db) {
-        location.href = "../index.html";
+        location.href = "login.html";
         return null;
       }
       const { data } = await this.db.auth.getSession();
       if (!data.session) {
-        location.href = "../index.html";
+        location.href = "login.html";
         return null;
       }
       return data.session.user;
