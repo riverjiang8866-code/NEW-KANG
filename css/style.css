@@ -197,6 +197,23 @@ code { font-size: .9em; background: rgba(0,0,0,.06); padding: 1px 5px; border-ra
 /* ───────── 첫 화면: 서비스 소개 (index.html) ───────── */
 .page-landing [hidden] { display: none !important; }
 
+/* 오른쪽 위 로그인 · 회원 가입 */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.btn-sm {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform .1s, background .2s, border-color .2s;
+}
+.btn-sm:active { transform: scale(.97); }
+.btn-sm-ghost { border: 1px solid var(--line); background: var(--surface); }
+.btn-sm-ghost:hover { border-color: var(--ink); }
+.btn-sm-dark { border: 1px solid var(--ink); background: var(--ink); color: #fff; }
+.btn-sm-dark:hover { opacity: .9; }
+
 .landing { max-width: 960px; margin: 0 auto; padding: 0 24px 72px; }
 
 .btn-inline { display: inline-block; width: auto; padding: 14px 26px; text-align: center; }
